@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Renova — سامانه پرداخت پلی‌اورتان</title>
+<link rel="icon" type="image/png" href="brand_assets/intro-33.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          onyx: '#060708',
+          'onyx-soft': '#0b0d10',
+          'onyx-elevated': '#121419',
+          'onyx-floating': '#1a1d23',
+          steel: '#497FA5',
+          'steel-light': '#8FBBDC',
+          'steel-dim': '#33576F',
+          paper: '#F1EFEA',
+          ink: '#0a0a0a',
+          line: 'rgba(255,255,255,0.08)',
+        },
+        fontFamily: {
+          display: ['Shazde', 'serif'],
+          body: ['Shazde', '"IBM Plex Sans"', 'sans-serif'],
+          mono: ['"IBM Plex Mono"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  @font-face {
+    font-family: 'Shazde';
+    src: url('brand_assets/Shazde-Light.ttf') format('truetype');
+    font-weight: 300;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Shazde';
+    src: url('brand_assets/Shazde-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Shazde';
+    src: url('brand_assets/Shazde-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Shazde';
+    src: url('brand_assets/Shazde-Black.ttf') format('truetype');
+    font-weight: 900;
+    font-display: swap;
+  }
+
+  :root {
+    --steel: #497FA5;
+    --steel-light: #8FBBDC;
+  }
+
+  * { -webkit-font-smoothing: antialiased; }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    background-color: #060708;
+    color: #EDEDEC;
+    font-family: 'Shazde', sans-serif;
+    line-height: 1.7;
+  }
+
+  .font-display { font-family: 'Shazde', serif; word-spacing: 0.28em; overflow-wrap: break-word; }
+
+  /* grain overlay */
+  .grain {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+  }
+
+  /* blueprint grid */
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* layered tinted shadows */
+  .shadow-card {
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.4),
+      0 12px 32px -12px rgba(73,127,165,0.25),
+      0 24px 64px -32px rgba(0,0,0,0.6);
+  }
+  .shadow-floating {
+    box-shadow:
+      0 2px 8px rgba(0,0,0,0.5),
+      0 24px 48px -16px rgba(73,127,165,0.18),
+      0 40px 96px -32px rgba(0,0,0,0.7);
+  }
+  .shadow-btn {
+    box-shadow:
+      0 1px 1px rgba(0,0,0,0.3),
+      0 8px 24px -8px rgba(73,127,165,0.55);
+  }
+  .shadow-btn:hover {
+    box-shadow:
+      0 1px 1px rgba(0,0,0,0.3),
+      0 12px 32px -8px rgba(73,127,165,0.7);
+  }
+  .shadow-paper {
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.04),
+      0 16px 40px -16px rgba(73,127,165,0.18),
+      0 32px 64px -24px rgba(0,0,0,0.12);
+  }
+
+  /* spring-ish ease */
+  .ease-spring { transition-timing-function: cubic-bezier(.22,1,.36,1); }
+
+  /* reveal-on-scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s cubic-bezier(.22,1,.36,1), transform 0.9s cubic-bezier(.22,1,.36,1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.08s; }
+  .reveal-delay-2 { transition-delay: 0.16s; }
+  .reveal-delay-3 { transition-delay: 0.24s; }
+  .reveal-delay-4 { transition-delay: 0.32s; }
+
+  /* nav */
+  .nav-scrolled {
+    background-color: rgba(10,11,13,0.72);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* link underline */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: -3px;
+    width: 0%;
+    height: 1px;
+    background: var(--steel-light);
+    transition: width 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  .link-underline:hover::after { width: 100%; }
+
+  /* numbered marker */
+  .step-num {
+    font-family: 'Shazde', serif;
+    font-weight: 900;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.18);
+    color: transparent;
+  }
+
+  /* custom focus ring */
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--steel-light);
+    outline-offset: 3px;
+  }
+
+  /* scrollbar (webkit) */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #060708; }
+  ::-webkit-scrollbar-thumb { background: #1f242b; border-radius: 0; }
+
+  /* radial mesh */
+  .mesh {
+    background:
+      radial-gradient(ellipse 60% 50% at 18% 8%, rgba(73,127,165,0.20), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 88% 32%, rgba(73,127,165,0.10), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(73,127,165,0.08), transparent 60%);
+  }
+
+  /* form fields */
+  .field {
+    background: #0c0e12;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--steel);
+    box-shadow: 0 0 0 4px rgba(73,127,165,0.15);
+  }
+
+  /* mobile menu */
+  #mobile-menu { transform: translateY(-12px); opacity: 0; pointer-events: none; transition: all 0.35s cubic-bezier(.22,1,.36,1); }
+  #mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+  @media (min-width: 768px) {
+    .step-num { font-size: clamp(3.5rem, 6vw, 6rem); }
+  }
+
+</style>
+</head>
+<body class="overflow-x-hidden selection:bg-steel selection:text-onyx">
+
+<!-- grain overlay -->
+<svg class="grain" xmlns="http://www.w3.org/2000/svg">
+  <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+  <rect width="100%" height="100%" filter="url(#noise)"/>
+</svg>
+
+<!-- ============ NAV ============ -->
+<header id="nav" class="fixed top-0 inset-x-0 z-50 transition-colors duration-500">
+  <div class="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
+    <a href="#top" class="flex items-center gap-3 focus-ring">
+      <img src="brand_assets/intro-27.png" alt="Renova" class="h-7 md:h-8 w-auto invert" />
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-9 font-mono text-xs tracking-[0.18em] uppercase text-white/70">
+      <a href="#positioning" class="link-underline hover:text-white transition-colors duration-300 focus-ring">جایگاه</a>
+      <a href="#capabilities" class="link-underline hover:text-white transition-colors duration-300 focus-ring">توانمندی‌ها</a>
+      <a href="#process" class="link-underline hover:text-white transition-colors duration-300 focus-ring">فرآیند</a>
+      <a href="#legacy" class="link-underline hover:text-white transition-colors duration-300 focus-ring">میراث</a>
+      <a href="#audience" class="link-underline hover:text-white transition-colors duration-300 focus-ring">مخاطبان</a>
+    </nav>
+
+    <a href="#contact" class="hidden lg:inline-flex items-center gap-2 bg-steel hover:bg-steel-light text-onyx font-mono text-xs tracking-[0.18em] uppercase font-medium px-5 py-2.5 shadow-btn transition-all duration-300 ease-spring hover:-translate-y-0.5 focus-ring">
+      درخواست پروژه
+    </a>
+
+    <!-- mobile toggle -->
+    <button id="menu-toggle" class="lg:hidden text-white/80 p-2 -me-2 focus-ring" aria-label="تغییر وضعیت منو">
+      <svg id="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg id="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="hidden"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- mobile menu -->
+  <div id="mobile-menu" class="lg:hidden absolute inset-x-0 top-20 bg-onyx-floating border-b border-line px-6 py-8 flex flex-col gap-6 font-mono text-sm tracking-[0.18em] uppercase text-white/80">
+    <a href="#positioning" class="mobile-link focus-ring">جایگاه</a>
+    <a href="#capabilities" class="mobile-link focus-ring">توانمندی‌ها</a>
+    <a href="#process" class="mobile-link focus-ring">فرآیند</a>
+    <a href="#legacy" class="mobile-link focus-ring">میراث</a>
+    <a href="#audience" class="mobile-link focus-ring">مخاطبان</a>
+    <a href="#contact" class="mobile-link inline-flex w-fit items-center bg-steel text-onyx font-medium px-5 py-2.5 mt-2 focus-ring">درخواست پروژه</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section id="top" class="relative min-h-[100svh] flex flex-col justify-end overflow-hidden">
+  <!-- atmospheric background -->
+  <div class="absolute inset-0 bg-onyx">
+    <div class="absolute inset-0 mesh"></div>
+    <div class="absolute inset-0 grid-bg opacity-60"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-onyx via-onyx/40 to-transparent"></div>
+  </div>
+
+  <!-- watermark icon -->
+  <img src="brand_assets/intro-33.png" alt="" class="invert pointer-events-none select-none absolute -end-24 -top-24 w-[420px] opacity-[0.04] rotate-12" />
+
+  <div class="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-10 pb-20 pt-40">
+    <div class="reveal is-visible flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel-light mb-8">
+      <span class="block w-8 h-px bg-steel-light"></span>
+      سامانه پرداخت پلی‌اورتان — اصفهان
+    </div>
+
+    <h1 class="reveal is-visible font-display font-black uppercase leading-[0.95] text-[12vw] md:text-[8.5vw] lg:text-[7.2rem] tracking-tight text-white max-w-6xl">
+      پرداخت،<br/>
+      <span class="text-steel-light">مهندسی‌شده است.</span><br/>
+      نه اعمال‌شده.
+    </h1>
+
+    <p class="reveal is-visible reveal-delay-1 mt-8 max-w-xl text-base md:text-lg text-white/65 font-light">
+      رنووا یک سامانه کنترل‌شده و چندلایه برای پرداخت پلی‌اورتان چوب معماری است —
+      طراحی‌شده برای پروژه‌های لوکس که در آن‌ها عیب سطحی قابل‌تحمل نیست. عیب سطحی، یعنی شکست.
+    </p>
+
+    <div class="reveal is-visible reveal-delay-2 mt-10 flex flex-wrap items-center gap-4">
+      <a href="#process" class="group inline-flex items-center gap-3 bg-steel hover:bg-steel-light text-onyx font-mono text-xs tracking-[0.18em] uppercase font-medium px-7 py-4 shadow-btn transition-all duration-300 ease-spring hover:-translate-y-0.5 focus-ring">
+        مشاهده فرآیند
+        <svg class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1 rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M9 3l5 5-5 5"/></svg>
+      </a>
+      <a href="#contact" class="inline-flex items-center gap-3 border border-white/20 hover:border-white/50 text-white font-mono text-xs tracking-[0.18em] uppercase font-medium px-7 py-4 transition-all duration-300 ease-spring hover:-translate-y-0.5 focus-ring">
+        تماس برای پروژه‌ها
+      </a>
+    </div>
+  </div>
+
+  <!-- spec strip -->
+  <div class="reveal is-visible reveal-delay-3 relative z-10 border-t border-white/10 bg-onyx/40 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-6 md:px-10 py-5 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-[11px] md:text-xs tracking-[0.18em] uppercase text-white/50">
+      <div class="flex items-center gap-2"><span class="text-steel-light">—</span> حداقل ۳ لایه پوشش</div>
+      <div class="flex items-center gap-2"><span class="text-steel-light">—</span> اتاقک‌های کنترل‌شده</div>
+      <div class="flex items-center gap-2"><span class="text-steel-light">—</span> استاندارد بدون‌عیب</div>
+      <div class="flex items-center gap-2"><span class="text-steel-light">—</span> ۲۰ سال سابقه — قبلاً محمودیان</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ POSITIONING ============ -->
+<section id="positioning" class="relative bg-onyx py-28 md:py-36 grid-bg">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+
+    <div class="reveal flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel-light mb-6">
+      <span class="block w-8 h-px bg-steel-light"></span>
+      جایگاه / 01
+    </div>
+
+    <h2 class="reveal font-display font-black uppercase text-4xl md:text-6xl lg:text-7xl leading-[0.98] tracking-tight max-w-4xl">
+      یک سامانه. <span class="text-steel-light">نه یک سرویس.</span>
+    </h2>
+
+    <p class="reveal reveal-delay-1 mt-8 max-w-2xl text-white/65 font-light text-base md:text-lg">
+      رنووا بر پایه یک اصل ساخته شده است: پرداخت سطح روی چوب معماری یک مسئله مهندسی
+      است، نه صنعتی مبتنی بر تقریب. هر متغیری که بر سطح نهایی اثر می‌گذارد — دما،
+      گردوغبار، ضخامت لایه، زمان ماند — ثابت، اندازه‌گیری و تکرار می‌شود.
+    </p>
+
+    <div class="mt-16 grid md:grid-cols-2 gap-6">
+      <!-- IS -->
+      <div class="reveal reveal-delay-1 bg-onyx-elevated border border-line p-8 md:p-10 shadow-card">
+        <h3 class="font-mono text-xs tracking-[0.25em] uppercase text-steel-light mb-6">رنووا چیست</h3>
+        <ul class="space-y-5">
+          <li class="flex gap-4">
+            <span class="font-display font-black text-steel-light text-xl leading-none mt-0.5">+</span>
+            <span class="text-white/75 font-light">سامانه‌ای کنترل‌شده برای پرداخت پلی‌اورتان، طراحی‌شده برای چوب معماری.</span>
+          </li>
+          <li class="flex gap-4">
+            <span class="font-display font-black text-steel-light text-xl leading-none mt-0.5">+</span>
+            <span class="text-white/75 font-light">فرآیندی تکرارپذیر و لایه‌به‌لایه، با بازرسی در هر مرحله.</span>
+          </li>
+          <li class="flex gap-4">
+            <span class="font-display font-black text-steel-light text-xl leading-none mt-0.5">+</span>
+            <span class="text-white/75 font-light">شریک فنی معماران، طراحان و پیمانکاران در پروژه‌های بدون‌تحمل خطا.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- IS NOT -->
+      <div class="reveal reveal-delay-2 bg-onyx-elevated border border-line p-8 md:p-10 shadow-card">
+        <h3 class="font-mono text-xs tracking-[0.25em] uppercase text-white/40 mb-6">رنووا چه چیزی نیست</h3>
+        <ul class="space-y-5">
+          <li class="flex gap-4">
+            <span class="font-display font-black text-white/30 text-xl leading-none mt-0.5">–</span>
+            <span class="text-white/45 font-light">یک نقاشی‌خانه که پوشش تزیینی سفارشی ارائه می‌دهد.</span>
+          </li>
+          <li class="flex gap-4">
+            <span class="font-display font-black text-white/30 text-xl leading-none mt-0.5">–</span>
+            <span class="text-white/45 font-light">عملیاتی حجمی که سرعت را به یکنواختی ترجیح می‌دهد.</span>
+          </li>
+          <li class="flex gap-4">
+            <span class="font-display font-black text-white/30 text-xl leading-none mt-0.5">–</span>
+            <span class="text-white/45 font-light">تأمین‌کننده‌ای که نتیجه‌اش بسته به محموله، قطعه یا روز تغییر می‌کند.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-3 mt-12 max-w-3xl border-s-2 border-steel ps-6 md:ps-10 py-2">
+      <p class="text-white/55 font-light italic text-base md:text-lg">
+        پس از دو دهه فعالیت با نام محمودیان، همان کارگاه، همان دست‌ها و همان
+        استانداردها در قالب رنووا رسمیت یافته‌اند — نامی که برای مقیاس و دقتی ساخته
+        شده که نسل بعدی پروژه‌های معماری به آن نیاز دارد.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ CAPABILITIES ============ -->
+<section id="capabilities" class="relative bg-onyx-soft py-28 md:py-36 border-t border-line">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+
+    <div class="reveal flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel-light mb-6">
+      <span class="block w-8 h-px bg-steel-light"></span>
+      توانمندی‌ها / 02
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <h2 class="reveal font-display font-black uppercase text-4xl md:text-6xl lg:text-7xl leading-[0.98] tracking-tight max-w-3xl">
+        سامانه<br/>پرداخت.
+      </h2>
+      <p class="reveal reveal-delay-1 max-w-sm text-white/55 font-light">
+        سه جزء، که به‌صورت یک فرآیند پیوسته اجرا می‌شوند — نه سه خدمت جداگانه.
+      </p>
+    </div>
+
+    <div class="mt-16 grid md:grid-cols-3 gap-px bg-line">
+
+      <div class="reveal reveal-delay-1 bg-onyx-soft p-8 md:p-10 flex flex-col gap-8 group hover:bg-onyx-elevated transition-colors duration-500">
+        <span class="font-mono text-sm text-steel-light">01</span>
+        <svg class="w-10 h-10 text-steel-light" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="6" y="6" width="28" height="28" rx="1"/>
+          <path d="M6 16h28M6 26h28M16 6v28M26 6v28"/>
+        </svg>
+        <div>
+          <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-3">سامانه پرداخت پلی‌اورتان</h3>
+          <p class="text-white/55 font-light text-sm md:text-base">
+            پوشش‌های پلی‌اورتان صنعتی، تأمین‌شده از تولیدکنندگان معتبر بین‌المللی و
+            فرموله‌شده برای مقاومت در برابر سایش، نور و نیازهای کاربردی فضاهای داخلی
+            معماری.
+          </p>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2 bg-onyx-soft p-8 md:p-10 flex flex-col gap-8 group hover:bg-onyx-elevated transition-colors duration-500">
+        <span class="font-mono text-sm text-steel-light">02</span>
+        <svg class="w-10 h-10 text-steel-light" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="6" y="26" width="28" height="6"/>
+          <rect x="6" y="17" width="28" height="6"/>
+          <rect x="6" y="8" width="28" height="6"/>
+        </svg>
+        <div>
+          <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-3">اجرای چندلایه</h3>
+          <p class="text-white/55 font-light text-sm md:text-base">
+            حداقل سه لایه — زیرکار، میانی و رویه — به‌ترتیب اجرا می‌شوند و هیچ لایه‌ای
+            تا تأیید کامل لایه قبل، آغاز نمی‌شود.
+          </p>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-3 bg-onyx-soft p-8 md:p-10 flex flex-col gap-8 group hover:bg-onyx-elevated transition-colors duration-500">
+        <span class="font-mono text-sm text-steel-light">03</span>
+        <svg class="w-10 h-10 text-steel-light" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="5" y="8" width="9" height="24" rx="0.5"/>
+          <rect x="15.5" y="8" width="9" height="24" rx="0.5"/>
+          <rect x="26" y="8" width="9" height="24" rx="0.5"/>
+        </svg>
+        <div>
+          <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-3">گردش‌کار در محیط کنترل‌شده</h3>
+          <p class="text-white/55 font-light text-sm md:text-base">
+            اتاقک‌های اختصاصی پاشش، خشک‌کردن و سنباده‌کاری، گردوغبار، دما و رطوبت را
+            در هر مرحله از فرآیند در محدوده‌ای ثابت نگه می‌دارند.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section id="process" class="relative bg-onyx py-28 md:py-36 border-t border-line overflow-hidden">
+  <div class="absolute inset-0 grid-bg opacity-40"></div>
+  <div class="relative max-w-7xl mx-auto px-6 md:px-10">
+
+    <div class="reveal flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel-light mb-6">
+      <span class="block w-8 h-px bg-steel-light"></span>
+      فرآیند / 03
+    </div>
+
+    <h2 class="reveal font-display font-black uppercase text-4xl md:text-6xl lg:text-7xl leading-[0.98] tracking-tight max-w-4xl">
+      شش مرحله.<br/><span class="text-steel-light">بدون انحراف.</span>
+    </h2>
+
+    <p class="reveal reveal-delay-1 mt-8 max-w-2xl text-white/65 font-light text-base md:text-lg">
+      هر سطحی که از رنووا خارج می‌شود، از همان توالی و در همان شرایط عبور می‌کند و در
+      همان نقاط بازرسی می‌شود — صرف‌نظر از پروژه، قطعه یا روز کاری.
+    </p>
+
+    <!-- timeline -->
+    <div class="mt-20 relative">
+      <div class="hidden md:block absolute start-[88px] top-0 bottom-0 w-px bg-gradient-to-b from-steel/0 via-steel/50 to-steel/0"></div>
+
+      <div class="space-y-0">
+
+        <!-- 01 -->
+        <div class="reveal reveal-delay-1 grid md:grid-cols-[176px_1fr] gap-4 md:gap-12 py-8 md:py-10 border-t border-line items-start">
+          <div class="flex md:block items-center gap-4">
+            <span class="step-num text-5xl md:text-6xl">01</span>
+            <span class="md:hidden font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">مرحله 01</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-2">آماده‌سازی سطح</h3>
+            <p class="text-white/55 font-light max-w-2xl">زیرسازی از نظر عیوب بررسی، طرح رگه چوب ثبت و پیش از اعمال هرگونه پوشش، طبق مشخصات ثابت سنباده‌کاری می‌شود.</p>
+          </div>
+        </div>
+
+        <!-- 02 -->
+        <div class="reveal reveal-delay-2 grid md:grid-cols-[176px_1fr] gap-4 md:gap-12 py-8 md:py-10 border-t border-line items-start">
+          <div class="flex md:block items-center gap-4">
+            <span class="step-num text-5xl md:text-6xl">02</span>
+            <span class="md:hidden font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">مرحله 02</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-2">لایه اول — زیرکار</h3>
+            <p class="text-white/55 font-light max-w-2xl">لایه زیرکار پلی‌اورتان در اتاقک پاشش، تحت جریان هوای کنترل‌شده و با ضخامت ثابت اعمال می‌شود.</p>
+          </div>
+        </div>
+
+        <!-- 03 -->
+        <div class="reveal reveal-delay-3 grid md:grid-cols-[176px_1fr] gap-4 md:gap-12 py-8 md:py-10 border-t border-line items-start">
+          <div class="flex md:block items-center gap-4">
+            <span class="step-num text-5xl md:text-6xl">03</span>
+            <span class="md:hidden font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">مرحله 03</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-2">سنباده‌کاری و تمیزکاری</h3>
+            <p class="text-white/55 font-light max-w-2xl">سطح طبق مشخصات سنباده‌کاری و کاملاً گردگیری می‌شود — هیچ لایه‌ای روی باقیمانده کنترل‌نشده اعمال نمی‌شود.</p>
+          </div>
+        </div>
+
+        <!-- 04 -->
+        <div class="reveal reveal-delay-4 grid md:grid-cols-[176px_1fr] gap-4 md:gap-12 py-8 md:py-10 border-t border-line items-start">
+          <div class="flex md:block items-center gap-4">
+            <span class="step-num text-5xl md:text-6xl">04</span>
+            <span class="md:hidden font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">مرحله 04</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-2">اتاقک خشک‌کردن</h3>
+            <p class="text-white/55 font-light max-w-2xl">پخت در اتاقکی با دما و رطوبت کنترل‌شده و برای مدت‌زمانی ثابت انجام می‌شود — نه «تا زمانی که خشک به‌نظر برسد».</p>
+          </div>
+        </div>
+
+        <!-- 05 -->
+        <div class="reveal grid md:grid-cols-[176px_1fr] gap-4 md:gap-12 py-8 md:py-10 border-t border-line items-start">
+          <div class="flex md:block items-center gap-4">
+            <span class="step-num text-5xl md:text-6xl">05</span>
+            <span class="md:hidden font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">مرحله 05</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-2">لایه دوم و سوم</h3>
+            <p class="text-white/55 font-light max-w-2xl">لایه‌های میانی و رویه طبق همان پروتکل اعمال می‌شوند و هر یک با چرخه مستقل سنباده‌کاری و خشک‌کردن دنبال می‌شود.</p>
+          </div>
+        </div>
+
+        <!-- 06 -->
+        <div class="reveal grid md:grid-cols-[176px_1fr] gap-4 md:gap-12 py-8 md:py-10 border-t border-b border-line items-start">
+          <div class="flex md:block items-center gap-4">
+            <span class="step-num text-5xl md:text-6xl text-steel-light" style="-webkit-text-stroke: 1px rgba(143,187,220,0.5); color: rgba(143,187,220,0.12);">06</span>
+            <span class="md:hidden font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">مرحله 06</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-2 text-steel-light">بازرسی نهایی</h3>
+            <p class="text-white/65 font-light max-w-2xl">هر سطح پیش از تأیید برای تحویل، زیر نور مماسی و بر اساس استاندارد بدون‌عیب بررسی می‌شود.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ DIFFERENTIATION ============ -->
+<section id="differentiation" class="relative bg-onyx-soft py-28 md:py-36 border-t border-line">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+
+    <div class="reveal flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel-light mb-6">
+      <span class="block w-8 h-px bg-steel-light"></span>
+      تمایز / 04
+    </div>
+
+    <div class="grid lg:grid-cols-[1fr_1.4fr] gap-12 lg:gap-20">
+      <h2 class="reveal font-display font-black uppercase text-4xl md:text-6xl lg:text-6xl leading-[0.98] tracking-tight">
+        چرا نه<br/>یک کارگاه<br/><span class="text-steel-light">معمولی.</span>
+      </h2>
+
+      <div class="space-y-10">
+        <div class="reveal reveal-delay-1 flex gap-6 md:gap-10 pb-10 border-b border-line">
+          <span class="font-display font-black text-steel-light text-2xl md:text-3xl shrink-0">01</span>
+          <div>
+            <h3 class="font-mono text-xs tracking-[0.25em] uppercase text-white mb-3">کنترل</h3>
+            <p class="text-white/55 font-light text-base md:text-lg">دما، رطوبت، گردوغبار، ضخامت لایه و زمان ماند، پارامترهایی ثابت‌اند — نه چیزی که هر روز بر اساس حس کارگاه تنظیم شود.</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-2 flex gap-6 md:gap-10 pb-10 border-b border-line">
+          <span class="font-display font-black text-steel-light text-2xl md:text-3xl shrink-0">02</span>
+          <div>
+            <h3 class="font-mono text-xs tracking-[0.25em] uppercase text-white mb-3">یکنواختی</h3>
+            <p class="text-white/55 font-light text-base md:text-lg">اولین درب و صدمین درب یک پروژه، با همان استاندارد، در همان اتاقک‌ها و با همان فرآیند پرداخت می‌شوند.</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3 flex gap-6 md:gap-10">
+          <span class="font-display font-black text-steel-light text-2xl md:text-3xl shrink-0">03</span>
+          <div>
+            <h3 class="font-mono text-xs tracking-[0.25em] uppercase text-white mb-3">پاسخگویی</h3>
+            <p class="text-white/55 font-light text-base md:text-lg">بازرسی در هر گذار میان مراحل انجام می‌شود — نه فقط در تحویل نهایی، زمانی که اصلاح یک عیب دیگر هزینه‌بر شده است.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ LEGACY (light section) ============ -->
+<section id="legacy" class="relative bg-paper text-ink py-28 md:py-36">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+
+    <div class="reveal flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel mb-6">
+      <span class="block w-8 h-px bg-steel"></span>
+      میراث / 05
+    </div>
+
+    <div class="grid lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-20 items-end">
+      <div>
+        <h2 class="reveal font-display font-black uppercase text-4xl md:text-6xl lg:text-7xl leading-[0.98] tracking-tight">
+          بیست سال.<br/>یک استاندارد.
+        </h2>
+        <p class="reveal reveal-delay-1 mt-8 max-w-xl text-ink/65 font-light text-base md:text-lg">
+          رنووا، ادامه نظام‌مند محمودیان است — دو دهه فعالیت در پرداخت سطوح معماری،
+          مستقر در اصفهان، که اکنون تحت یک فرآیند مستند و یکپارچه فعالیت می‌کند. دست‌ها
+          و استانداردها همان‌اند؛ آنچه تغییر کرده، نظام اطراف آن‌هاست.
+        </p>
+      </div>
+
+      <div class="reveal reveal-delay-2 bg-onyx text-white p-8 md:p-10 shadow-paper">
+        <p class="font-display text-2xl md:text-3xl leading-snug mb-2" dir="rtl">بی‌نقص در هر لایه، بی‌رقیب در نتیجه</p>
+        <p class="font-mono text-xs tracking-[0.2em] uppercase text-steel-light">بی‌نقص در هر لایه. بی‌رقیب در نتیجه.</p>
+      </div>
+    </div>
+
+    <div class="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-px bg-ink/10">
+      <div class="reveal reveal-delay-1 bg-paper py-10 px-8">
+        <div class="font-display font-black text-5xl md:text-6xl text-steel">20</div>
+        <div class="font-mono text-xs tracking-[0.2em] uppercase text-ink/50 mt-3">سال فعالیت</div>
+      </div>
+      <div class="reveal reveal-delay-2 bg-paper py-10 px-8">
+        <div class="font-display font-black text-5xl md:text-6xl text-steel">3+</div>
+        <div class="font-mono text-xs tracking-[0.2em] uppercase text-ink/50 mt-3">حداقل لایه پوشش</div>
+      </div>
+      <div class="reveal reveal-delay-3 bg-paper py-10 px-8">
+        <div class="font-display font-black text-3xl md:text-4xl text-steel">اصفهان</div>
+        <div class="font-mono text-xs tracking-[0.2em] uppercase text-ink/50 mt-3">مرکز فعالیت</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ AUDIENCE ============ -->
+<section id="audience" class="relative bg-onyx py-28 md:py-36 border-t border-line">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+
+    <div class="reveal flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel-light mb-6">
+      <span class="block w-8 h-px bg-steel-light"></span>
+      مخاطبان / 06
+    </div>
+
+    <h2 class="reveal font-display font-black uppercase text-4xl md:text-6xl lg:text-7xl leading-[0.98] tracking-tight max-w-4xl">
+      ساخته‌شده برای کسانی<br/>که پرداخت را مشخص می‌کنند.
+    </h2>
+
+    <div class="mt-16 grid md:grid-cols-2 gap-px bg-line">
+
+      <div class="reveal reveal-delay-1 bg-onyx-elevated p-8 md:p-10">
+        <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-5 text-steel-light">معماران</h3>
+        <p class="text-white/40 font-light text-sm md:text-base mb-3"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/30">مسئله —</span> مشخصات پرداخت، جایی میان نقشه و تحویل، کم‌رنگ می‌شود.</p>
+        <p class="text-white/70 font-light text-sm md:text-base"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">رنووا —</span> اجرا طبق مشخصات مستندشده، لایه‌به‌لایه، با سوابقی قابل‌استناد.</p>
+      </div>
+
+      <div class="reveal reveal-delay-2 bg-onyx-elevated p-8 md:p-10">
+        <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-5 text-steel-light">طراحان داخلی</h3>
+        <p class="text-white/40 font-light text-sm md:text-base mb-3"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/30">مسئله —</span> نمونه اولیه، هیچ شباهتی به قطعه نهایی در سایت ندارد.</p>
+        <p class="text-white/70 font-light text-sm md:text-base"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">رنووا —</span> تمام قطعات یک پروژه، با همان پارامترهای نمونه تأییدشده پرداخت می‌شوند.</p>
+      </div>
+
+      <div class="reveal reveal-delay-3 bg-onyx-elevated p-8 md:p-10">
+        <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-5 text-steel-light">پیمانکاران</h3>
+        <p class="text-white/40 font-light text-sm md:text-base mb-3"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/30">مسئله —</span> زمان‌بندی پرداخت، غیرقابل‌پیش‌بینی‌ترین بخش برنامه است.</p>
+        <p class="text-white/70 font-light text-sm md:text-base"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">رنووا —</span> زمان‌بندی مبتنی بر اتاقک با زمان‌های ماند ثابت — زمان تحویل قابل‌پیش‌بینی، مرحله‌به‌مرحله.</p>
+      </div>
+
+      <div class="reveal reveal-delay-4 bg-onyx-elevated p-8 md:p-10">
+        <h3 class="font-display font-bold uppercase text-xl md:text-2xl tracking-tight mb-5 text-steel-light">سازندگان</h3>
+        <p class="text-white/40 font-light text-sm md:text-base mb-3"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/30">مسئله —</span> کشف یک عیب سطحی پس از نصب، یعنی بازسازی پرهزینه.</p>
+        <p class="text-white/70 font-light text-sm md:text-base"><span class="font-mono text-[11px] tracking-[0.2em] uppercase text-steel-light">رنووا —</span> بازرسی بدون‌عیب پیش از تحویل، ریسک را پیش از رسیدن به سایت حذف می‌کند.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA / CONTACT ============ -->
+<section id="contact" class="relative bg-onyx-soft py-28 md:py-36 border-t border-line overflow-hidden">
+  <div class="absolute inset-0 mesh opacity-60"></div>
+  <div class="absolute inset-0 grid-bg opacity-30"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 md:px-10">
+    <div class="reveal flex items-center gap-3 font-mono text-xs tracking-[0.3em] uppercase text-steel-light mb-6">
+      <span class="block w-8 h-px bg-steel-light"></span>
+      تماس / 07
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-16">
+      <div>
+        <h2 class="reveal font-display font-black uppercase text-4xl md:text-6xl lg:text-7xl leading-[0.98] tracking-tight">
+          گفتگو درباره<br/>پروژه.
+        </h2>
+        <p class="reveal reveal-delay-1 mt-8 max-w-md text-white/60 font-light text-base md:text-lg">
+          رنووا از مرحله تدوین مشخصات، مستقیماً با تیم‌های معماری و طراحی همکاری
+          می‌کند. جزئیات پروژه و الزامات سطح را با ما در میان بگذارید — فرآیند و
+          زمان‌بندی را اعلام خواهیم کرد.
+        </p>
+
+        <div class="reveal reveal-delay-2 mt-12 space-y-4 font-mono text-sm text-white/50">
+          <div class="flex items-center gap-3">
+            <span class="text-steel-light w-24 shrink-0 uppercase tracking-[0.2em] text-[11px]">ایمیل</span>
+            <a href="mailto:projects@renova.com" class="link-underline hover:text-white transition-colors duration-300 focus-ring">projects@renova.com</a>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-steel-light w-24 shrink-0 uppercase tracking-[0.2em] text-[11px]">استودیو</span>
+            <span>اصفهان، ایران</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-steel-light w-24 shrink-0 uppercase tracking-[0.2em] text-[11px]">نام قبلی</span>
+            <span>محمودیان — تأسیس ۲۰۰۶</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="reveal reveal-delay-2 bg-onyx-elevated border border-line p-8 md:p-10 shadow-floating space-y-5">
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-2">نام</label>
+            <input type="text" class="field w-full px-4 py-3 text-sm text-white" placeholder="نام شما" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-2">شرکت</label>
+            <input type="text" class="field w-full px-4 py-3 text-sm text-white" placeholder="استودیو / شرکت" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-2">نوع پروژه</label>
+          <select class="field w-full px-4 py-3 text-sm text-white appearance-none">
+            <option>درهای معماری</option>
+            <option>اجزای چوبی داخلی</option>
+            <option>تجهیزات هتل و خرده‌فروشی</option>
+            <option>سایر</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] tracking-[0.2em] uppercase text-white/40 mb-2">جزئیات پروژه</label>
+          <textarea rows="4" class="field w-full px-4 py-3 text-sm text-white resize-none" placeholder="الزامات سطح، مقیاس، زمان‌بندی..."></textarea>
+        </div>
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-3 bg-steel hover:bg-steel-light text-onyx font-mono text-xs tracking-[0.18em] uppercase font-medium px-7 py-4 shadow-btn transition-all duration-300 ease-spring hover:-translate-y-0.5 focus-ring">
+          ارسال درخواست
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="relative bg-onyx border-t border-line">
+  <div class="max-w-7xl mx-auto px-6 md:px-10 py-16">
+    <div class="grid md:grid-cols-[1.2fr_1fr_1fr] gap-12">
+      <div>
+        <img src="brand_assets/intro-27.png" alt="Renova" class="h-7 w-auto invert mb-6" />
+        <p class="text-white/40 font-light text-sm max-w-xs">
+          سامانه‌ای کنترل‌شده و چندلایه برای پرداخت پلی‌اورتان چوب معماری — با نام
+          قبلی محمودیان، اصفهان.
+        </p>
+      </div>
+      <div>
+        <h4 class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/30 mb-5">فهرست</h4>
+        <ul class="space-y-3 text-sm text-white/55 font-light">
+          <li><a href="#positioning" class="hover:text-white transition-colors duration-300 focus-ring">جایگاه</a></li>
+          <li><a href="#capabilities" class="hover:text-white transition-colors duration-300 focus-ring">توانمندی‌ها</a></li>
+          <li><a href="#process" class="hover:text-white transition-colors duration-300 focus-ring">فرآیند</a></li>
+          <li><a href="#differentiation" class="hover:text-white transition-colors duration-300 focus-ring">تمایز</a></li>
+          <li><a href="#legacy" class="hover:text-white transition-colors duration-300 focus-ring">میراث</a></li>
+          <li><a href="#audience" class="hover:text-white transition-colors duration-300 focus-ring">مخاطبان</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/30 mb-5">تماس</h4>
+        <ul class="space-y-3 text-sm text-white/55 font-light">
+          <li><a href="mailto:projects@renova.com" class="hover:text-white transition-colors duration-300 focus-ring">projects@renova.com</a></li>
+          <li>اصفهان، ایران</li>
+          <li class="pt-2 text-white/30">سامانه پرداخت پلی‌اورتان</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-16 pt-8 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] tracking-[0.2em] uppercase text-white/30">
+      <span>&copy; <span id="year"></span> رنووا. تمام حقوق محفوظ است.</span>
+      <span>دقت &middot; یکنواختی &middot; پرداخت بدون‌عیب</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 24) nav.classList.add('nav-scrolled');
+    else nav.classList.remove('nav-scrolled');
+  });
+
+  // mobile menu
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('icon-open');
+  const iconClose = document.getElementById('icon-close');
+  toggle.addEventListener('click', () => {
+    menu.classList.toggle('open');
+    iconOpen.classList.toggle('hidden');
+    iconClose.classList.toggle('hidden');
+  });
+  document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    iconOpen.classList.remove('hidden');
+    iconClose.classList.add('hidden');
+  }));
+
+  // reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal:not(.is-visible)');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
